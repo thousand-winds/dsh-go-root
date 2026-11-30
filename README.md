@@ -7,11 +7,11 @@
 当前同步到上游 `main` 的这一版：
 
 - 仓库：https://github.com/ccch1mneyyy/dsh-Go
-- 提交：[`0d72cb8b736123c03089ab4549e518ebfcac55c3`](https://github.com/ccch1mneyyy/dsh-Go/commit/0d72cb8b736123c03089ab4549e518ebfcac55c3)
-- 说明：feat(plugins): 首次使用插件市场前确认风险声明 (#2202)
-- 日期：2026-11-29
+- 提交：[`25a869721be33bf3083c3f260550819ab388deca`](https://github.com/ccch1mneyyy/dsh-Go/commit/25a869721be33bf3083c3f260550819ab388deca)
+- 说明：Merge pull request #2256 from ccch1mneyyy/feat/local-plugin-import
+- 日期：2026-11-30
 
-最新稳定发布仍是 [v1.4.1](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.4.1)，对应 [`3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`](https://github.com/ccch1mneyyy/dsh-Go/commit/3b9fbbbb5953ad1afc383ddec16bd63bc02c3442)（2026-11-27）。官方 `main` 已经走到上面的提交，比这个发布超前 5 个提交。这次同步是上次同步点 [`3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`](https://github.com/ccch1mneyyy/dsh-Go/commit/3b9fbbbb5953ad1afc383ddec16bd63bc02c3442) 之后的 5 个官方 main 提交，也都在官方 v1.4.1 之后。本仓库应用版本名跟随上游，仍是 1.4.1。
+最新稳定发布是 [v1.5.0](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.5.0)，对应 [`f1e83213f41564decb1d544be84cc0ffd20db632`](https://github.com/ccch1mneyyy/dsh-Go/commit/f1e83213f41564decb1d544be84cc0ffd20db632)（2026-11-30）。官方 `main` 已经走到上面的提交，比这个发布超前 3 个提交（Android 本地导入插件包、导入动作和设置导航的文档，以及合并 #2256）。这次同步是上次同步点 [`0d72cb8b736123c03089ab4549e518ebfcac55c3`](https://github.com/ccch1mneyyy/dsh-Go/commit/0d72cb8b736123c03089ab4549e518ebfcac55c3) 之后的 25 个官方 main 提交，包含官方 v1.5.0，以及其后的 Android 本地插件导入。本仓库应用版本名跟随上游，现在是 1.5.0。
 
 此前导入过的 [`efa70c152128dfdc03e17441f3b4848ed41fbffe`](https://github.com/ccch1mneyyy/dsh-Go/commit/efa70c152128dfdc03e17441f3b4848ed41fbffe) 已不在上游当前 `main` 历史上。这次同步以现在的上游 `main` 为准。
 
@@ -41,6 +41,6 @@
 
 This repository is a personal derivative of [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go). It is not an official DSH Go build and is not affiliated with the upstream project.
 
-Synced upstream `main`: [`0d72cb8b736123c03089ab4549e518ebfcac55c3`](https://github.com/ccch1mneyyy/dsh-Go/commit/0d72cb8b736123c03089ab4549e518ebfcac55c3) (feat(plugins): 首次使用插件市场前确认风险声明 (#2202), 2026-11-29). Official's latest GitHub Release is still [v1.4.1](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.4.1) at [`3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`](https://github.com/ccch1mneyyy/dsh-Go/commit/3b9fbbbb5953ad1afc383ddec16bd63bc02c3442) (2026-11-27); main is 5 commits past that release. This sync is the 5 official main commits after [`3b9fbbbb5953ad1afc383ddec16bd63bc02c3442`](https://github.com/ccch1mneyyy/dsh-Go/commit/3b9fbbbb5953ad1afc383ddec16bd63bc02c3442), all of them after official v1.4.1. The app version name here tracks upstream and remains 1.4.1. `LICENSE` and `THIRD_PARTY_NOTICES.md` from upstream are kept. Modifications here are also under AGPL-3.0.
+Synced upstream `main`: [`25a869721be33bf3083c3f260550819ab388deca`](https://github.com/ccch1mneyyy/dsh-Go/commit/25a869721be33bf3083c3f260550819ab388deca) (Merge pull request #2256 from ccch1mneyyy/feat/local-plugin-import, 2026-11-30). Official's latest GitHub Release is [v1.5.0](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.5.0) at [`f1e83213f41564decb1d544be84cc0ffd20db632`](https://github.com/ccch1mneyyy/dsh-Go/commit/f1e83213f41564decb1d544be84cc0ffd20db632) (2026-11-30); main is 3 commits past that release (Android local plugin import, the import-versus-settings docs, and merge #2256). This sync is the 25 official main commits after [`0d72cb8b736123c03089ab4549e518ebfcac55c3`](https://github.com/ccch1mneyyy/dsh-Go/commit/0d72cb8b736123c03089ab4549e518ebfcac55c3) and includes official v1.5.0 plus the later Android local-plugin-import commits. The app version name here tracks upstream and is now 1.5.0. `LICENSE` and `THIRD_PARTY_NOTICES.md` from upstream are kept. Modifications here are also under AGPL-3.0.
 
 `applicationId` is `io.github.thousandwinds.dshgo`. The Kotlin namespace stays `io.github.ccch1mneyyy.dsh_app`. APKs are fork-signed with the same key as this repository’s earlier releases, so a newer build can replace an older install of this package. Official in-app updates do not apply. Download APKs from this repository’s [GitHub Releases](https://github.com/thousand-winds/dsh-go-root/releases). KernelSU Root Android Shell is opt-in, requires UID 0, has a Root-only “始终免确认” switch, and reconnects only after Root was already enabled. It does not persist a temporary root.
