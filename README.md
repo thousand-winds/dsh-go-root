@@ -7,11 +7,11 @@
 当前同步到上游 `main` 的这一版：
 
 - 仓库：https://github.com/ccch1mneyyy/dsh-Go
-- 提交：[`7fd0c8b06bd8a5af80f8352d60986e698ee75755`](https://github.com/ccch1mneyyy/dsh-Go/commit/7fd0c8b06bd8a5af80f8352d60986e698ee75755)
-- 说明：fix(tavern): reject invalid theme color numbers (#2465)
-- 日期：2026-12-02
+- 提交：[`e8152835587945187132c871dc98ba1af8227a06`](https://github.com/ccch1mneyyy/dsh-Go/commit/e8152835587945187132c871dc98ba1af8227a06)
+- 说明：Land S399 (0d310667d) (#3187)
+- 日期：2026-12-08（2026-12-07T16:39:29Z）
 
-最新稳定发布仍是 [v1.6.1](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.6.1)，对应 [`f990e06943f21288b2527e2ce1895068e2ac4ac4`](https://github.com/ccch1mneyyy/dsh-Go/commit/f990e06943f21288b2527e2ce1895068e2ac4ac4)（2026-12-01）。官方 `main` 已经走到上面的提交，比这个发布超前 76 个提交。这次同步是 [`f990e06943f21288b2527e2ce1895068e2ac4ac4`](https://github.com/ccch1mneyyy/dsh-Go/commit/f990e06943f21288b2527e2ce1895068e2ac4ac4) 之后的 76 个官方 main 提交。本仓库应用版本名跟随上游，仍是 1.6.1。
+最新稳定发布是 [v1.7.0](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.7.0)，对应 [`68de249c698b822de85e0f8b474db86b03e4193b`](https://github.com/ccch1mneyyy/dsh-Go/commit/68de249c698b822de85e0f8b474db86b03e4193b)（2026-12-06 01:22 UTC+8）。官方 `main` 已经走到上面的提交，比这个发布超前 156 个提交。这次同步是 [`7fd0c8b06bd8a5af80f8352d60986e698ee75755`](https://github.com/ccch1mneyyy/dsh-Go/commit/7fd0c8b06bd8a5af80f8352d60986e698ee75755) 之后的 458 个官方 main 提交。本仓库应用版本名跟随上游，是 1.7.0。官方另有 DSH Run 预发布通道（包名后缀 `.run`）；本仓库第一身份不加这个后缀。
 
 此前导入过的 [`efa70c152128dfdc03e17441f3b4848ed41fbffe`](https://github.com/ccch1mneyyy/dsh-Go/commit/efa70c152128dfdc03e17441f3b4848ed41fbffe) 已不在上游当前 `main` 历史上。这次同步以现在的上游 `main` 为准。
 
@@ -35,12 +35,12 @@
 
 ## 构建说明
 
-运行时里的 `proot` 与上游当前 `main` 一样，是 Termux `proot` 5.1.107.102。libtalloc 2.5.0 与 libandroid-shmem 0.7 未改。
+运行时里的 `proot` 与上游当前 `main` 一样，是 Termux `proot` 5.1.107.104。libtalloc 2.5.0 与 libandroid-shmem 0.7 未改。
 
 ## English
 
 This repository is a personal derivative of [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go). It is not an official DSH Go build and is not affiliated with the upstream project.
 
-Synced upstream `main`: [`7fd0c8b06bd8a5af80f8352d60986e698ee75755`](https://github.com/ccch1mneyyy/dsh-Go/commit/7fd0c8b06bd8a5af80f8352d60986e698ee75755) (fix(tavern): reject invalid theme color numbers (#2465), 2026-12-02). Official's latest GitHub Release is still [v1.6.1](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.6.1) at [`f990e06943f21288b2527e2ce1895068e2ac4ac4`](https://github.com/ccch1mneyyy/dsh-Go/commit/f990e06943f21288b2527e2ce1895068e2ac4ac4) (2026-12-01); main is 76 commits past that release. This sync is the 76 official main commits after [`f990e06943f21288b2527e2ce1895068e2ac4ac4`](https://github.com/ccch1mneyyy/dsh-Go/commit/f990e06943f21288b2527e2ce1895068e2ac4ac4). The app version name here tracks upstream and stays 1.6.1. `LICENSE` and `THIRD_PARTY_NOTICES.md` from upstream are kept. Modifications here are also under AGPL-3.0.
+Synced upstream `main`: [`e8152835587945187132c871dc98ba1af8227a06`](https://github.com/ccch1mneyyy/dsh-Go/commit/e8152835587945187132c871dc98ba1af8227a06) (Land S399 (0d310667d) (#3187), 2026-12-07T16:39:29Z / 2026-12-08 00:39 UTC+8). Official's latest stable GitHub Release is [v1.7.0](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.7.0) at [`68de249c698b822de85e0f8b474db86b03e4193b`](https://github.com/ccch1mneyyy/dsh-Go/commit/68de249c698b822de85e0f8b474db86b03e4193b) (2026-12-06 01:22 UTC+8); main is 156 commits past that release. This sync is the 458 official main commits after [`7fd0c8b06bd8a5af80f8352d60986e698ee75755`](https://github.com/ccch1mneyyy/dsh-Go/commit/7fd0c8b06bd8a5af80f8352d60986e698ee75755). The app version name here tracks upstream and is 1.7.0. Official's separate DSH Run prerelease channel uses a `.run` package suffix; this first-identity package does not. `LICENSE` and `THIRD_PARTY_NOTICES.md` from upstream are kept. Modifications here are also under AGPL-3.0.
 
 `applicationId` is `io.github.thousandwinds.dshgo`. The Kotlin namespace stays `io.github.ccch1mneyyy.dsh_app`. APKs are fork-signed with the same key as this repository’s earlier releases, so a newer build can replace an older install of this package. Official in-app updates do not apply. Download APKs from this repository’s [GitHub Releases](https://github.com/thousand-winds/dsh-go-root/releases). KernelSU Root Android Shell is opt-in, requires UID 0, has a Root-only “始终免确认” switch, and reconnects only after Root was already enabled. It does not persist a temporary root.
