@@ -207,21 +207,64 @@ class BackdropVideo {
   int get hashCode => Object.hash(clip, size, window, veilTop, veilBottom, sigma, tone);
 }
 
+/// Renders a playing [BackdropVideo] filling its parent, sized to the box's layout area.
+class BackdropClipView extends StatelessWidget {
+  const BackdropClipView({super.key, required this.video});
+
+  final BackdropVideo video;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _ClipLayer(video: video, area: constraints.biggest),
+  );
+}
+
+/// Renders a playing [BackdropLive] animation filling its parent (nothing until a frame is ready).
+class BackdropLiveView extends StatelessWidget {
+  const BackdropLiveView({super.key, required this.live});
+
+  final BackdropLive live;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size.infinite, painter: _LiveOnlyPainter(live));
+}
+
+class _LiveOnlyPainter extends CustomPainter {
+  _LiveOnlyPainter(this.live) : super(repaint: live.frames);
+
+  final BackdropLive live;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final frame = live.frames.value;
+    if (frame == null || size.isEmpty) return;
+    _BackdropPainter.paintLive(canvas, size, live, frame);
+  }
+
+  @override
+  bool shouldRepaint(_LiveOnlyPainter old) => old.live != live;
+}
+
 /// [video] laid over a page [area] large, as the bake lays its still: the screen-shaped part of
 /// its window covers the page, blurred, the page's gradient under it and [BackdropVideo.tone] of
 /// it over it. Nothing until the clip's first frame is on the texture.
 class _ClipLayer extends StatelessWidget {
-  const _ClipLayer({required this.video, required this.area});
+  const _ClipLayer({required this.video, required this.area, this.region});
 
   final BackdropVideo video;
   final Size area;
+
+  /// Optional sub-rect within [area] to render and blur (used by [_VideoBand]
+  /// to avoid blurring offscreen pixels of a narrow top/bottom veil strip).
+  final Rect? region;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: video.clip,
     builder: (context, _) {
       final id = video.clip.texture;
-      if (id == null || area.isEmpty || video.size.isEmpty) return const SizedBox.shrink();
+      final target = region ?? (Offset.zero & area);
+      if (id == null || area.isEmpty || video.size.isEmpty || target.isEmpty) return const SizedBox.shrink();
       final w = video.size.width, h = video.size.height;
       final shown = Rect.fromLTRB(
         video.window.left * w,
@@ -231,48 +274,59 @@ class _ClipLayer extends StatelessWidget {
       );
       final window = _BackdropPainter._cover(shown.size, area, 0).shift(shown.topLeft);
       final scale = area.width / window.width;
+      final tTop = (target.top / area.height).clamp(0.0, 1.0);
+      final tBottom = (target.bottom / area.height).clamp(0.0, 1.0);
+      final veilTop = Color.lerp(video.veilTop, video.veilBottom, tTop)!;
+      final veilBottom = Color.lerp(video.veilTop, video.veilBottom, tBottom)!;
       Color toned(Color c) => c.withValues(alpha: c.a * video.tone);
-      Widget clip = RotatedBox(
-        quarterTurns: video.clip.quarterTurns,
-        child: Texture(textureId: id, filterQuality: FilterQuality.medium),
+      // Clip the oversized video frame to [target] before blurring so zoomed,
+      // landscape, or narrow veil clips never filter offscreen pixels; clamp at
+      // the edges to keep the border opaque.
+      Widget videoFrame = ClipRect(
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              left: -window.left * scale - target.left,
+              top: -window.top * scale - target.top,
+              width: w * scale,
+              height: h * scale,
+              child: RotatedBox(
+                quarterTurns: video.clip.quarterTurns,
+                child: Texture(textureId: id, filterQuality: FilterQuality.medium),
+              ),
+            ),
+          ],
+        ),
       );
       if (video.sigma > 0) {
-        clip = ImageFiltered(
-          imageFilter: ui.ImageFilter.blur(sigmaX: video.sigma, sigmaY: video.sigma),
-          child: clip,
+        videoFrame = ImageFiltered(
+          imageFilter: ui.ImageFilter.blur(sigmaX: video.sigma, sigmaY: video.sigma, tileMode: ui.TileMode.clamp),
+          child: videoFrame,
         );
       }
       return ClipRect(
         child: Stack(
+          fit: StackFit.expand,
           clipBehavior: Clip.hardEdge,
           children: [
-            Positioned.fill(
-              child: DecoratedBox(
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [veilTop, veilBottom],
+                ),
+              ),
+            ),
+            videoFrame,
+            if (video.tone > 0)
+              DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [video.veilTop, video.veilBottom],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              left: -window.left * scale,
-              top: -window.top * scale,
-              width: w * scale,
-              height: h * scale,
-              child: clip,
-            ),
-            if (video.tone > 0)
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [toned(video.veilTop), toned(video.veilBottom)],
-                    ),
+                    colors: [toned(veilTop), toned(veilBottom)],
                   ),
                 ),
               ),
@@ -331,6 +385,7 @@ class BackdropLive {
 class _PackLook {
   const _PackLook({
     required this.glow,
+    required this.gradient,
     required this.pattern,
     required this.ink,
     required this.pitch,
@@ -345,6 +400,7 @@ class _PackLook {
   });
 
   final ThemeGlowLayout glow;
+  final ThemeBackdropGradient gradient;
   final ThemeBackdropPattern pattern;
 
   /// The texture's colour, its opacity included.
@@ -387,7 +443,12 @@ class _PackLook {
     final file = s.backdropImage;
     final folder = pack.folderPath;
     final pictured = file != null && folder != null && s.backdropOpacity > 0;
-    if (!pictured && s.pattern == ThemeBackdropPattern.none && s.glowLayout == ThemeGlowLayout.corners) return null;
+    if (!pictured &&
+        s.pattern == ThemeBackdropPattern.none &&
+        s.glowLayout == ThemeGlowLayout.corners &&
+        s.backdropGradient == ThemeBackdropGradient.vertical) {
+      return null;
+    }
     final theme = Theme.of(context);
     final tokens = theme.brightness == Brightness.dark ? pack.palette.dark : pack.palette.light;
     final ink = tokens.patternInk == null ? theme.colorScheme.onSurface : Color(tokens.patternInk!);
@@ -422,6 +483,7 @@ class _PackLook {
     }
     return _PackLook(
       glow: s.glowLayout,
+      gradient: s.backdropGradient,
       pattern: s.pattern,
       ink: ink.withValues(alpha: ink.a * s.patternOpacity),
       pitch:
@@ -430,6 +492,7 @@ class _PackLook {
             ThemeBackdropPattern.lines => 28,
             ThemeBackdropPattern.diagonal => 16,
             ThemeBackdropPattern.grain => 0.5,
+            ThemeBackdropPattern.waves => 32,
             _ => 24,
           },
       pixelRatio: pixelRatio,
@@ -445,6 +508,7 @@ class _PackLook {
   /// This with [picture] as what a page has of its picture.
   _PackLook showing(_PackShown picture) => _PackLook(
     glow: glow,
+    gradient: gradient,
     pattern: pattern,
     ink: ink,
     pitch: pitch,
@@ -462,6 +526,7 @@ class _PackLook {
   bool operator ==(Object other) =>
       other is _PackLook &&
       other.glow == glow &&
+      other.gradient == gradient &&
       other.pattern == pattern &&
       other.ink == ink &&
       other.pitch == pitch &&
@@ -477,6 +542,7 @@ class _PackLook {
   @override
   int get hashCode => Object.hash(
     glow,
+    gradient,
     pattern,
     ink,
     pitch,
@@ -789,6 +855,35 @@ abstract final class _PatternTiles {
         for (var k = 0; k <= 2; k++) {
           canvas.drawLine(Offset(k * p + hair, -hair), Offset(-hair, k * p + hair), stroke);
         }
+      case ThemeBackdropPattern.cross:
+        final arm = math.min(p * 0.28, math.max(2.0, 2.5 * pixelRatio));
+        final c = p / 2;
+        canvas
+          ..drawRect(Rect.fromCenter(center: Offset(c, c), width: arm * 2, height: hair), white)
+          ..drawRect(Rect.fromCenter(center: Offset(c, c), width: hair, height: arm * 2), white);
+      case ThemeBackdropPattern.waves:
+        // Seamless single-period sine wave: starts and ends at (0, p/2) and (p, p/2) with equal slope.
+        final path = Path();
+        final amp = p * 0.16;
+        const steps = 24;
+        for (var i = 0; i <= steps; i++) {
+          final t = i / steps;
+          final x = t * p;
+          final y = p * 0.5 + amp * math.sin(t * math.pi * 2);
+          if (i == 0) {
+            path.moveTo(x, y);
+          } else {
+            path.lineTo(x, y);
+          }
+        }
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = const Color(0xFFFFFFFF)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = math.max(1, 0.85 * pixelRatio)
+            ..strokeCap = StrokeCap.round,
+        );
       case ThemeBackdropPattern.grain || ThemeBackdropPattern.none:
         break;
     }
@@ -975,6 +1070,10 @@ class _VideoBand extends StatelessWidget {
             stops.add(1);
             colors.add(Colors.black);
           }
+          final bandInArea = rect.shift(origin);
+          final pad = video.sigma > 0 ? 3 * video.sigma : 0.0;
+          final sample = bandInArea.inflate(pad).intersect(Offset.zero & area);
+          if (sample.isEmpty) return const SizedBox.shrink();
           return Stack(
             children: [
               Positioned.fromRect(
@@ -992,13 +1091,13 @@ class _VideoBand extends StatelessWidget {
                     child: ClipRect(
                       child: OverflowBox(
                         alignment: Alignment.topLeft,
-                        minWidth: area.width,
-                        maxWidth: area.width,
-                        minHeight: area.height,
-                        maxHeight: area.height,
+                        minWidth: sample.width,
+                        maxWidth: sample.width,
+                        minHeight: sample.height,
+                        maxHeight: sample.height,
                         child: Transform.translate(
-                          offset: -origin - rect.topLeft,
-                          child: _ClipLayer(video: video, area: area),
+                          offset: sample.topLeft - bandInArea.topLeft,
+                          child: _ClipLayer(video: video, area: area, region: sample),
                         ),
                       ),
                     ),
@@ -1168,7 +1267,7 @@ class _BackdropPainter extends CustomPainter {
         if (frame == null) {
           _layer(canvas, size, picture.image);
         } else {
-          _live(canvas, size, live!, frame);
+          paintLive(canvas, size, live!, frame);
         }
         if (fading) canvas.restore();
       }
@@ -1191,7 +1290,7 @@ class _BackdropPainter extends CustomPainter {
 
   /// One frame of a moving picture, as the bake would have drawn it: the page's gradient under
   /// it, its window blurred, the tone over it.
-  void _live(Canvas canvas, Size size, BackdropLive live, ui.Image frame) {
+  static void paintLive(Canvas canvas, Size size, BackdropLive live, ui.Image frame) {
     final rect = Offset.zero & size;
     final veil = ui.Gradient.linear(rect.topLeft, rect.bottomLeft, [live.veilTop, live.veilBottom]);
     canvas
@@ -1249,17 +1348,31 @@ class _BackdropPainter extends CustomPainter {
 
   void _gradient(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [top, bottom],
-        ).createShader(rect),
-    );
-    final longest = size.longestSide;
     final pack = this.pack;
+    final gradient = switch (pack?.gradient ?? ThemeBackdropGradient.vertical) {
+      ThemeBackdropGradient.vertical => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [top, bottom],
+      ),
+      ThemeBackdropGradient.diagonal => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [top, bottom],
+      ),
+      ThemeBackdropGradient.horizontal => LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [top, bottom],
+      ),
+      ThemeBackdropGradient.radial => RadialGradient(
+        center: const Alignment(0, -0.35),
+        radius: 1.15,
+        colors: [top, bottom],
+      ),
+    };
+    canvas.drawRect(rect, Paint()..shader = gradient.createShader(rect));
+    final longest = size.longestSide;
     final layout = pack?.glow ?? ThemeGlowLayout.corners;
     if (glowPrimary case final color?) {
       final (center, radius) = switch (layout) {

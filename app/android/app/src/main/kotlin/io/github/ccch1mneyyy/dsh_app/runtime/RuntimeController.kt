@@ -435,7 +435,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 if (resetting || origin != null && !phoneSkillOriginCurrent(origin)) {
                     throw PhoneSkillProblem("unavailable", "Runtime retired.")
                 }
-                val store = PhoneSkillStore(installer.rootfs, File(app.filesDir, "phone-skills"),
+                val store = PhoneSkillStore(phoneSkillRoot(installer.baseDir), File(app.filesDir, "phone-skills"),
                     PhoneSkillValidation::clean,
                     PhoneSkillValidation::redactLegacy)
                 result.complete(work(store))
@@ -1320,6 +1320,9 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         private const val LATEST_FAILURE_LOG = "failure-latest.log"
 
         @Volatile private var instance: RuntimeController? = null
+
+        /** Current phase without instantiating the controller (null when never created yet). */
+        fun peekPhase(): Phase? = instance?.phase
 
         fun get(context: Context): RuntimeController =
             instance ?: synchronized(this) {

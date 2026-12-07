@@ -70,6 +70,7 @@ import '../../../l10n/l10n.dart';
 import '../../common/edge_fade.dart';
 import '../../common/fluid_bits.dart';
 import '../../common/overscroll_forwarder.dart';
+import '../../common/smooth_size.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import 'diff_view.dart' show DiffLineKind, parseUnifiedDiff;
@@ -208,6 +209,9 @@ const _aliases = <String, String>{
   'sqlite': 'sql',
 };
 
+final Set<String> _registeredLanguages = _hl.listLanguages().toSet();
+final _topLevel = RegExp(r'^[A-Za-z0-9_]');
+
 /// [language] as the highlighter knows it (`ts` → `typescript`); null when
 /// it has no grammar for it.
 String? normalizedLanguage(String? language) => _normalizeLanguage(language);
@@ -217,7 +221,7 @@ String? _normalizeLanguage(String? language) {
   final lower = language.trim().toLowerCase();
   if (lower.isEmpty) return null;
   final resolved = _aliases[lower] ?? lower;
-  return _hl.listLanguages().contains(resolved) ? resolved : null;
+  return _registeredLanguages.contains(resolved) ? resolved : null;
 }
 
 /// 按文件扩展名推断高亮语言;未知返回 null。
@@ -300,7 +304,6 @@ List<String> codeChunks(String code) {
     lines.add(code.substring(at, next));
     at = next;
   }
-  final topLevel = RegExp(r'^[A-Za-z0-9_]');
   final chunks = <String>[];
   var start = 0;
   var comments = 0;
@@ -309,7 +312,7 @@ List<String> codeChunks(String code) {
     final text = lines[line];
     final count = line - start;
     if (count >= 400 ||
-        (count >= 200 && comments == 0 && quote == null && lines[line - 1].trim().isEmpty && topLevel.hasMatch(text))) {
+        (count >= 200 && comments == 0 && quote == null && lines[line - 1].trim().isEmpty && _topLevel.hasMatch(text))) {
       chunks.add(lines.sublist(start, line).join());
       start = line;
     }
@@ -422,7 +425,10 @@ class _CodeBlockState extends State<CodeBlock> {
       icon: AppIcons.wrapLines,
       tooltip: hint,
       selected: _wrap,
-      onTap: () => setState(() => _wrap = !_wrap),
+      onTap: () {
+        Feel.tap();
+        setState(() => _wrap = !_wrap);
+      },
     );
   }
 
@@ -431,10 +437,12 @@ class _CodeBlockState extends State<CodeBlock> {
   /// came since shows plain until then.
   static const _highlightEvery = Duration(milliseconds: 250);
   Timer? _cooldown;
+  Timer? _copiedReset;
 
   @override
   void dispose() {
     _cooldown?.cancel();
+    _copiedReset?.cancel();
     super.dispose();
   }
 
@@ -458,7 +466,9 @@ class _CodeBlockState extends State<CodeBlock> {
     Clipboard.setData(ClipboardData(text: _trimmedCode));
     Feel.tap();
     _setCopied(true);
-    Future.delayed(const Duration(milliseconds: 1200), () {
+    _copiedReset?.cancel();
+    _copiedReset = Timer(const Duration(milliseconds: 1200), () {
+      _copiedReset = null;
       if (mounted) _setCopied(false);
     });
   }
@@ -597,7 +607,8 @@ class _CodeBlockState extends State<CodeBlock> {
         themeStyle.pack != null &&
         MarkdownReplyScope.of(context) &&
         (themeStyle.components.assistantStyle == ThemeAssistantStyle.card ||
-            themeStyle.components.assistantStyle == ThemeAssistantStyle.quote);
+            themeStyle.components.assistantStyle == ThemeAssistantStyle.quote ||
+            themeStyle.components.assistantStyle == ThemeAssistantStyle.glass);
     final boxFill = switch (codeStyle) {
       ThemeCodeBlockStyle.well => dsh.codeWellBg,
       ThemeCodeBlockStyle.outlined when framed => dsh.codeWellBg,
@@ -614,8 +625,8 @@ class _CodeBlockState extends State<CodeBlock> {
     final boxBorderWidth = themeStyle.pack == null
         ? 0.5
         : (codeStyle == ThemeCodeBlockStyle.outlined
-            ? themeStyle.borderWidth.clamp(1.0, 2.0)
-            : themeStyle.borderWidth.clamp(0.5, 2.0));
+              ? themeStyle.borderWidth.clamp(1.0, 2.0)
+              : themeStyle.borderWidth.clamp(0.5, 2.0));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: DecoratedBox(
@@ -703,22 +714,30 @@ class _HeaderButton extends StatelessWidget {
     Widget button = InkWell(
       onTap: onTap,
       customBorder: const StadiumBorder(),
-      child: SizedBox(
-        height: text == null ? 28 : _headerButtonHeight(context),
-        width: text == null ? 28 : null,
-        child: text == null
-            ? Icon(icon, size: 16, color: color)
-            : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 14, color: color),
-                    const SizedBox(width: 4),
-                    Text(text, style: theme.textTheme.labelSmall?.copyWith(color: color, fontSize: 12)),
-                  ],
-                ),
-              ),
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: color),
+        duration: AppMotion.of(context, AppMotion.quick),
+        curve: AppMotion.std,
+        builder: (context, animatedColor, _) {
+          final ink = animatedColor ?? color;
+          return SizedBox(
+            height: text == null ? 28 : _headerButtonHeight(context),
+            width: text == null ? 28 : null,
+            child: text == null
+                ? Icon(icon, size: 16, color: ink)
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(icon, size: 14, color: ink),
+                        const SizedBox(width: 4),
+                        Text(text, style: theme.textTheme.labelSmall?.copyWith(color: ink, fontSize: 12)),
+                      ],
+                    ),
+                  ),
+          );
+        },
       ),
     );
     final hint = tooltip ?? label;
@@ -816,22 +835,27 @@ class _CopyButton extends StatelessWidget {
             height: _headerButtonHeight(context),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: AnimatedSwitcher(
+              child: SmoothSize(
                 duration: AppMotion.of(context, AppMotion.quick),
-                child: Row(
-                  key: ValueKey(copied),
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (copied && AppMotion.fluid(context))
-                      DrawnCheck(size: 14, color: color)
-                    else
-                      Icon(copied ? AppIcons.done : AppIcons.copy, size: 14, color: color),
-                    const SizedBox(width: 4),
-                    Text(
-                      copied ? l10n.commonCopied : l10n.commonCopy,
-                      style: theme.textTheme.labelSmall?.copyWith(color: color, fontSize: 12),
-                    ),
-                  ],
+                curve: AppMotion.std,
+                alignment: AlignmentDirectional.centerEnd,
+                child: AnimatedSwitcher(
+                  duration: AppMotion.of(context, AppMotion.quick),
+                  child: Row(
+                    key: ValueKey(copied),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (copied && AppMotion.fluid(context))
+                        DrawnCheck(size: 14, color: color)
+                      else
+                        Icon(copied ? AppIcons.done : AppIcons.copy, size: 14, color: color),
+                      const SizedBox(width: 4),
+                      Text(
+                        copied ? l10n.commonCopied : l10n.commonCopy,
+                        style: theme.textTheme.labelSmall?.copyWith(color: color, fontSize: 12),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
