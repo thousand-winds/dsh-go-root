@@ -6937,19 +6937,7 @@
       }
     }
   },
-  "whaleIslandCardUnlitTitle": "你的专属鲸屿 · 待点亮",
-  "whaleIslandCardUnlitBody": "在数字世界的角落，留着一间还没刻上你名字的小屋",
-  "whaleIslandCardLitSubtitle": "第 {serialNo} 号鲸屿 · 暖灯与小鲸鱼正在等你",
-  "@whaleIslandCardLitSubtitle": {
-    "placeholders": {
-      "serialNo": {
-        "type": "int"
-      }
-    }
-  },
   "whaleIslandCardLitPendingSubtitle": "暖灯已亮 · 同步领取你的全球鲸屿编号",
-  "whaleIslandEnter3d": "进入 360° 鲸屿",
-  "whaleIslandPreview3d": "先逛逛 360° 预览",
   "whaleIslandOneTapStarCta": "一键前往点 Star，领取我的专属鲸屿",
   "whaleIslandVerifyNowSignedIn": "已点过 Star？立即核验 @{login}",
   "@whaleIslandVerifyNowSignedIn": {
@@ -6962,7 +6950,6 @@
   "whaleIslandVerifyNowConnect": "已点过 Star？连接 GitHub 立即领取",
   "whaleIslandReturnGuideSignedIn": "点完 Star 切回应用，将自动为你核验并刻上专属编号",
   "whaleIslandReturnGuideSignIn": "点完 Star 回来后，一步连接 GitHub 即可领取全球唯一编号",
-  "whaleIslandUnlitPlaqueHint": "点亮 Star 领取专属编号",
   "whaleIslandDaysTogether": "同行 {days} 天",
   "@whaleIslandDaysTogether": {
     "placeholders": {
@@ -6977,10 +6964,6 @@
   "whaleIslandCamOverview": "全览",
   "whaleIslandCamWhale": "小鲸鱼",
   "whaleIslandCamPlaque": "浮雕铭牌",
-  "whaleIslandRoam": "漫游其他风格",
-  "whaleIslandRoamNext": "换一套",
-  "whaleIslandBackToMine": "回到我的专属鲸屿",
-  "whaleIslandRoamingBadge": "漫游预览 · 不改动你的专属编号",
   "whaleIslandSyncNumber": "同步鲸屿编号",
   "whaleIslandSyncingNumber": "正在领取全球鲸屿编号…",
   "whaleIslandClaimSyncError": "Star 已核验成功！鲸屿发号服务暂时未连上，可随时轻点「同步鲸屿编号」补领全球顺号。",
@@ -7008,7 +6991,8 @@
     }
   },
   "whaleIslandSettingsEntryTitle": "鲸屿 · 专属 3D 小屋",
-  "whaleIslandSettingsEntryUnlit": "免费漫游 · 点 Star 领专属",
+  "whaleIslandSettingsEntryUnlit": "点 Star 领取专属编号",
+  "whaleIslandEntryValueUnlit": "点 Star 领取",
   "whaleIslandSettingsEntryLit": "第 {serial} 号鲸屿 · 进入 360° 盒庭",
   "@whaleIslandSettingsEntryLit": {
     "placeholders": {
@@ -7882,6 +7866,16 @@
   "performanceSystemMotion": "同时遵循系统的移除动画设置",
   "performanceFluid": "灵动动效",
   "performanceFluidHint": "弹性回弹、按压光晕、卡片展开成页面。几乎不增加耗电",
+  "performanceMotionDetails": "动效细节",
+  "performanceMotionDetailsHint": "按需开启渐进模糊、扫光与文字出场",
+  "performanceProgressiveBlur": "渐进边缘模糊",
+  "performanceProgressiveBlurHint": "顶栏与底栏下方柔和过渡模糊",
+  "performanceTextShimmer": "思考文字扫光",
+  "performanceTextShimmerHint": "思考与执行状态文字轻柔扫光",
+  "performanceTextScramble": "文字乱序出场",
+  "performanceTextScrambleHint": "标题与状态切换时字符轻度解码过渡",
+  "performanceDynamicToolbar": "弹出工具栏动效",
+  "performanceDynamicToolbarHint": "工具栏展开与回落使用弹簧过渡",
   "performanceFollowMode": "效果跟随性能模式",
   "performanceRemoteHint": "推荐连接电脑或服务器，减少本机负担",
   "performanceRefresh": "刷新率",
@@ -12225,6 +12219,7 @@
   "searchKwBlur": "模糊,毛玻璃,玻璃",
   "searchKwAnimations": "动画,动效,减少动画",
   "searchKwFluidMotion": "灵动,弹性,回弹,光晕,丝滑",
+  "searchKwMotionDetails": "动效细节,渐进模糊,扫光,乱序,工具栏",
   "searchKwNotifyEnabled": "通知开关,关闭通知",
   "searchKwNotifyDone": "完成提醒,回复完成",
   "searchKwNotifyFailed": "出错提醒,失败",

@@ -62,8 +62,7 @@ import 'app_localizations_zh.dart';
 /// be consistent with the languages listed in the L10n.supportedLocales
 /// property.
 abstract class L10n {
-  L10n(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  L10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -83,19 +82,15 @@ abstract class L10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('zh'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('zh')];
 
   /// No description provided for @a11yRestoreTitle.
   ///
@@ -2771,11 +2766,7 @@ abstract class L10n {
   ///
   /// In zh, this message translates to:
   /// **'{title} {detail}，用时 {duration}'**
-  String activityTraceSpanSemantics(
-    String title,
-    String detail,
-    String duration,
-  );
+  String activityTraceSpanSemantics(String title, String detail, String duration);
 
   /// No description provided for @activityTraceGroupSemantics.
   ///
@@ -8679,13 +8670,7 @@ abstract class L10n {
   ///
   /// In zh, this message translates to:
   /// **'{title}\n{objective}\n{status} · 第 {rounds}/{max} 轮'**
-  String chatCommandGoalSummary(
-    String title,
-    String objective,
-    String status,
-    int rounds,
-    int max,
-  );
+  String chatCommandGoalSummary(String title, String objective, String status, int rounds, int max);
 
   /// No description provided for @chatCommandFailed.
   ///
@@ -13128,11 +13113,7 @@ abstract class L10n {
   ///
   /// In zh, this message translates to:
   /// **'查看了 {entries} 项，其中 {supported} 份是所选格式，找到 {matches} 份符合日期的稿件。'**
-  String companionFindCoverage(
-    String entries,
-    String supported,
-    String matches,
-  );
+  String companionFindCoverage(String entries, String supported, String matches);
 
   /// No description provided for @companionFindEnumerationComplete.
   ///
@@ -13546,12 +13527,7 @@ abstract class L10n {
   ///
   /// In zh, this message translates to:
   /// **'修改这次对稿：{deadline}；{exit}；{queue}；{inputs}。两个原文件都别动。'**
-  String companionCompareAmendSource(
-    String deadline,
-    String exit,
-    String queue,
-    String inputs,
-  );
+  String companionCompareAmendSource(String deadline, String exit, String queue, String inputs);
 
   /// No description provided for @companionCompareChooseAgain.
   ///
@@ -18250,21 +18226,13 @@ abstract class L10n {
   ///
   /// In zh, this message translates to:
   /// **'每月 {days} 日且{weekdays}{months}'**
-  String featuresCronMonthDaysAndWeekdays(
-    String days,
-    String weekdays,
-    String months,
-  );
+  String featuresCronMonthDaysAndWeekdays(String days, String weekdays, String months);
 
   /// No description provided for @featuresCronMonthDaysOrWeekdays.
   ///
   /// In zh, this message translates to:
   /// **'每月 {days} 日或{weekdays}{months}'**
-  String featuresCronMonthDaysOrWeekdays(
-    String days,
-    String weekdays,
-    String months,
-  );
+  String featuresCronMonthDaysOrWeekdays(String days, String weekdays, String months);
 
   /// No description provided for @featuresCronHourRange.
   ///
@@ -19482,12 +19450,7 @@ abstract class L10n {
   ///
   /// In zh, this message translates to:
   /// **'更新 Agent 预设「{name}」（{id}）：在工作区写下这两个文件（内容原样），用 plugin_manager 先移除组合包 `{replacing}`，再用 install_bundle 安装 `{directory}` 目录。只做这些。\n\n'**
-  String featuresPresetUpdateRequest(
-    String name,
-    String id,
-    String replacing,
-    String directory,
-  );
+  String featuresPresetUpdateRequest(String name, String id, String replacing, String directory);
 
   /// No description provided for @featuresZoneThisPhone.
   ///
@@ -21721,41 +21684,11 @@ abstract class L10n {
   /// **'第 {serialNo} 号鲸屿'**
   String whaleIslandNumberedTitle(int serialNo);
 
-  /// No description provided for @whaleIslandCardUnlitTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'你的专属鲸屿 · 待点亮'**
-  String get whaleIslandCardUnlitTitle;
-
-  /// No description provided for @whaleIslandCardUnlitBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'在数字世界的角落，留着一间还没刻上你名字的小屋'**
-  String get whaleIslandCardUnlitBody;
-
-  /// No description provided for @whaleIslandCardLitSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {serialNo} 号鲸屿 · 暖灯与小鲸鱼正在等你'**
-  String whaleIslandCardLitSubtitle(int serialNo);
-
   /// No description provided for @whaleIslandCardLitPendingSubtitle.
   ///
   /// In zh, this message translates to:
   /// **'暖灯已亮 · 同步领取你的全球鲸屿编号'**
   String get whaleIslandCardLitPendingSubtitle;
-
-  /// No description provided for @whaleIslandEnter3d.
-  ///
-  /// In zh, this message translates to:
-  /// **'进入 360° 鲸屿'**
-  String get whaleIslandEnter3d;
-
-  /// No description provided for @whaleIslandPreview3d.
-  ///
-  /// In zh, this message translates to:
-  /// **'先逛逛 360° 预览'**
-  String get whaleIslandPreview3d;
 
   /// No description provided for @whaleIslandOneTapStarCta.
   ///
@@ -21786,12 +21719,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'点完 Star 回来后，一步连接 GitHub 即可领取全球唯一编号'**
   String get whaleIslandReturnGuideSignIn;
-
-  /// No description provided for @whaleIslandUnlitPlaqueHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'点亮 Star 领取专属编号'**
-  String get whaleIslandUnlitPlaqueHint;
 
   /// No description provided for @whaleIslandDaysTogether.
   ///
@@ -21834,30 +21761,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'浮雕铭牌'**
   String get whaleIslandCamPlaque;
-
-  /// No description provided for @whaleIslandRoam.
-  ///
-  /// In zh, this message translates to:
-  /// **'漫游其他风格'**
-  String get whaleIslandRoam;
-
-  /// No description provided for @whaleIslandRoamNext.
-  ///
-  /// In zh, this message translates to:
-  /// **'换一套'**
-  String get whaleIslandRoamNext;
-
-  /// No description provided for @whaleIslandBackToMine.
-  ///
-  /// In zh, this message translates to:
-  /// **'回到我的专属鲸屿'**
-  String get whaleIslandBackToMine;
-
-  /// No description provided for @whaleIslandRoamingBadge.
-  ///
-  /// In zh, this message translates to:
-  /// **'漫游预览 · 不改动你的专属编号'**
-  String get whaleIslandRoamingBadge;
 
   /// No description provided for @whaleIslandSyncNumber.
   ///
@@ -21922,8 +21825,14 @@ abstract class L10n {
   /// No description provided for @whaleIslandSettingsEntryUnlit.
   ///
   /// In zh, this message translates to:
-  /// **'免费漫游 · 点 Star 领专属'**
+  /// **'点 Star 领取专属编号'**
   String get whaleIslandSettingsEntryUnlit;
+
+  /// No description provided for @whaleIslandEntryValueUnlit.
+  ///
+  /// In zh, this message translates to:
+  /// **'点 Star 领取'**
+  String get whaleIslandEntryValueUnlit;
 
   /// No description provided for @whaleIslandSettingsEntryLit.
   ///
@@ -25206,6 +25115,66 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'弹性回弹、按压光晕、卡片展开成页面。几乎不增加耗电'**
   String get performanceFluidHint;
+
+  /// No description provided for @performanceMotionDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'动效细节'**
+  String get performanceMotionDetails;
+
+  /// No description provided for @performanceMotionDetailsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'按需开启渐进模糊、扫光与文字出场'**
+  String get performanceMotionDetailsHint;
+
+  /// No description provided for @performanceProgressiveBlur.
+  ///
+  /// In zh, this message translates to:
+  /// **'渐进边缘模糊'**
+  String get performanceProgressiveBlur;
+
+  /// No description provided for @performanceProgressiveBlurHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'顶栏与底栏下方柔和过渡模糊'**
+  String get performanceProgressiveBlurHint;
+
+  /// No description provided for @performanceTextShimmer.
+  ///
+  /// In zh, this message translates to:
+  /// **'思考文字扫光'**
+  String get performanceTextShimmer;
+
+  /// No description provided for @performanceTextShimmerHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'思考与执行状态文字轻柔扫光'**
+  String get performanceTextShimmerHint;
+
+  /// No description provided for @performanceTextScramble.
+  ///
+  /// In zh, this message translates to:
+  /// **'文字乱序出场'**
+  String get performanceTextScramble;
+
+  /// No description provided for @performanceTextScrambleHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'标题与状态切换时字符轻度解码过渡'**
+  String get performanceTextScrambleHint;
+
+  /// No description provided for @performanceDynamicToolbar.
+  ///
+  /// In zh, this message translates to:
+  /// **'弹出工具栏动效'**
+  String get performanceDynamicToolbar;
+
+  /// No description provided for @performanceDynamicToolbarHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'工具栏展开与回落使用弹簧过渡'**
+  String get performanceDynamicToolbarHint;
 
   /// No description provided for @performanceFollowMode.
   ///
@@ -31595,10 +31564,7 @@ abstract class L10n {
   ///
   /// In zh, this message translates to:
   /// **'需要 DSH {requiredVersion}，当前 {currentVersion}，未加载'**
-  String pluginsRequiresDshVersion(
-    String requiredVersion,
-    String currentVersion,
-  );
+  String pluginsRequiresDshVersion(String requiredVersion, String currentVersion);
 
   /// No description provided for @pluginsLoadFailure.
   ///
@@ -33548,12 +33514,7 @@ abstract class L10n {
   ///
   /// In zh, this message translates to:
   /// **'{mode}：{before} 已校正为 {after}，对比度至少 {minimum}:1'**
-  String plugViewContrastAdjusted(
-    String mode,
-    String before,
-    String after,
-    String minimum,
-  );
+  String plugViewContrastAdjusted(String mode, String before, String after, String minimum);
 
   /// No description provided for @plugViewRichLimit.
   ///
@@ -36319,11 +36280,7 @@ abstract class L10n {
   ///
   /// In zh, this message translates to:
   /// **'确认主机重装或更换后，可在主机设置中重置指纹。\n已记住：{saved}\n这次收到：{received}（{type}）'**
-  String remoteHostKeyMismatchDetail(
-    String saved,
-    String received,
-    String type,
-  );
+  String remoteHostKeyMismatchDetail(String saved, String received, String type);
 
   /// No description provided for @remoteForumCompactReplies.
   ///
@@ -37722,6 +37679,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'灵动,弹性,回弹,光晕,丝滑'**
   String get searchKwFluidMotion;
+
+  /// No description provided for @searchKwMotionDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'动效细节,渐进模糊,扫光,乱序,工具栏'**
+  String get searchKwMotionDetails;
 
   /// No description provided for @searchKwNotifyEnabled.
   ///
@@ -43199,11 +43162,7 @@ abstract class L10n {
   ///
   /// In zh, this message translates to:
   /// **'改用「{registry}」下载（第 {attempt}/{attempts} 个源）'**
-  String statePluginRegistryProgress(
-    String registry,
-    int attempt,
-    int attempts,
-  );
+  String statePluginRegistryProgress(String registry, int attempt, int attempts);
 
   /// No description provided for @stateProviderServiceUnavailable.
   ///
@@ -56745,8 +56704,7 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_L10nDelegate old) => false;
