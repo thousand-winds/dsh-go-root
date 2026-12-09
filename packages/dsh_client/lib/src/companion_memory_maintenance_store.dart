@@ -83,14 +83,15 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
       throw ArgumentError('Invalid maintenance opportunity');
     }
     final pendingEarlier = _pendingEarlierPhoneScreens?.call() ?? const <String>{};
-    final recoverOriginals = _originalRecoveryFailure != null ||
-        _hasNewTranscriptOriginal(pendingEarlierScreenIds: pendingEarlier);
+    final probe = _originalRecoveryFailure != null
+        ? _TranscriptProbe.pending : _probeTranscriptOriginal(pendingEarlierScreenIds: pendingEarlier);
     // Maintenance also settles confirmed usage while a screen still belongs
     // to its display callback. Probe the journal without waiting for a writer.
     _pollingRecoveryJournal = true;
     try {
       if (_maintenanceRecoveryLocked) _retryMaintenanceUsage();
-      _retryDeferredScreenUsage(recoverOriginals: recoverOriginals, pendingEarlierScreenIds: pendingEarlier);
+      _retryDeferredScreenUsage(recoverOriginals: probe.needsReplay, observedOriginal: probe == _TranscriptProbe.pending,
+          pendingEarlierScreenIds: pendingEarlier);
       if (_originalRecoveryFailure != null) return null;
     } finally {
       _pollingRecoveryJournal = false;
@@ -742,7 +743,7 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
     int? observedSentAtMs,
     bool notSent = false,
   }) {
-    _withScreenUsageJournal(create: true, (journal) {
+    _writeScreenReceipt((journal) {
       final table = notSent ? 'maintenance_unsent_receipts' : 'maintenance_receipts';
       journal.execute('''CREATE TABLE IF NOT EXISTS $table (
         archive_id TEXT NOT NULL, turn_id TEXT NOT NULL, request_id TEXT NOT NULL,
@@ -753,7 +754,7 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
         ...receipt,
         _screenUsageChecksum([...receipt, if (notSent) false]),
       ]);
-    });
+    }, retryAfterIsolation: true);
   }
 
   void _retryMaintenanceUsage() {
