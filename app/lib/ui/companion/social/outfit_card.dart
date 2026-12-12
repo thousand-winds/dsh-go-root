@@ -2,7 +2,6 @@
 // calling card. The porch shows it for confirming a draft, the neighbor sheet
 // shows a neighbor's. Tapping a line of one's own opens a one-field editor.
 
-import 'package:dsh_client/companion.dart' show companionGraphemePrefix;
 import 'package:flutter/material.dart';
 
 import '../../../companion/social/social_models.dart';
@@ -104,7 +103,9 @@ class OutfitCard extends StatelessWidget {
           else
             field(
               OutfitField.persona,
-              Text(card.publicPersona, style: theme.textTheme.bodyLarge?.copyWith(height: 1.6, letterSpacing: 0.1)),
+              card.publicPersona.isEmpty && onEdit != null
+                  ? _AddField(l10n.porchEditPersona)
+                  : Text(card.publicPersona, style: theme.textTheme.bodyLarge?.copyWith(height: 1.6, letterSpacing: 0.1)),
             ),
           if (!drafting && (card.tags.isNotEmpty || onEdit != null)) ...[
             const SizedBox(height: 14),
@@ -183,10 +184,14 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// One line of the card, edited on its own. Returns the card with it changed,
-/// or null when put away.
-Future<SocialCard?> showOutfitFieldEditor(BuildContext context, SocialCard card, OutfitField field) =>
-    showAppSheet<SocialCard>(
+/// The change to one line of a card, applied to whichever card is current
+/// when it is saved: another line edited meanwhile stays as it was edited.
+typedef OutfitEdit = SocialCard Function(SocialCard card);
+
+/// One line of the card, edited on its own. Returns that change, or null when
+/// put away.
+Future<OutfitEdit?> showOutfitFieldEditor(BuildContext context, SocialCard card, OutfitField field) =>
+    showAppSheet<OutfitEdit>(
       context,
       isScrollControlled: true,
       builder: (_) => _FieldEditor(card: card, field: field),
@@ -219,37 +224,49 @@ class _FieldEditorState extends State<_FieldEditor> {
     super.dispose();
   }
 
+  /// The card counts code points, so an emoji with a skin tone is two.
+  int get _budget => switch (widget.field) {
+    OutfitField.fishName || OutfitField.ownerAlias => 24,
+    OutfitField.persona => 60,
+    OutfitField.tags => 40,
+    OutfitField.greeting => 30,
+  };
+
+  bool get _over => _text.text.runes.length > _budget;
+
   void _done() {
+    // Text over the budget stays as typed; it just can't go on the card yet.
+    if (_over) return;
     final value = _text.text.trim();
-    final card = widget.card;
-    Navigator.of(context).pop(switch (widget.field) {
-      OutfitField.fishName => value.isEmpty ? card : card.copyWith(fishName: value),
-      OutfitField.ownerAlias => card.copyWith(ownerAlias: value),
-      OutfitField.persona => card.copyWith(publicPersona: value),
-      OutfitField.tags => card.copyWith(
+    Navigator.of(context).pop<OutfitEdit>(switch (widget.field) {
+      OutfitField.fishName => (card) => value.isEmpty ? card : card.copyWith(fishName: value),
+      OutfitField.ownerAlias => (card) => card.copyWith(ownerAlias: value),
+      OutfitField.persona => (card) => card.copyWith(publicPersona: value),
+      OutfitField.tags => (card) => card.copyWith(
         tags: value
             .split(RegExp(r'[\s,，、]+'))
             // A clipped address or number no longer looks private: only public
             // tags are clipped, the rest go whole to the publish check.
-            .map((tag) => socialPublicText(tag) == tag ? companionGraphemePrefix(tag, 12) : tag)
+            .map((tag) => socialPublicText(tag) == tag ? _runePrefix(tag, 12) : tag)
             .where((t) => t.isNotEmpty)
             .take(3)
             .toList(),
       ),
-      OutfitField.greeting => card.copyWith(greetingLine: value),
+      OutfitField.greeting => (card) => card.copyWith(greetingLine: value),
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final (title, max, lines) = switch (widget.field) {
-      OutfitField.fishName => (l10n.porchEditName, 24, 1),
-      OutfitField.ownerAlias => (l10n.porchEditOwner, 24, 1),
-      OutfitField.persona => (l10n.porchEditPersona, 60, 3),
-      OutfitField.tags => (l10n.porchEditTags, 40, 1),
-      OutfitField.greeting => (l10n.porchEditGreeting, 30, 2),
+    final (title, lines) = switch (widget.field) {
+      OutfitField.fishName => (l10n.porchEditName, 1),
+      OutfitField.ownerAlias => (l10n.porchEditOwner, 1),
+      OutfitField.persona => (l10n.porchEditPersona, 3),
+      OutfitField.tags => (l10n.porchEditTags, 1),
+      OutfitField.greeting => (l10n.porchEditGreeting, 2),
     };
+    final over = _over;
     return SafeArea(
       top: false,
       child: Padding(
@@ -264,23 +281,36 @@ class _FieldEditorState extends State<_FieldEditor> {
               child: TextField(
                 controller: _text,
                 autofocus: true,
-                maxLength: max,
                 minLines: 1,
                 maxLines: lines,
                 textInputAction: lines == 1 ? TextInputAction.done : TextInputAction.newline,
+                onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _done(),
+                buildCounter: (context, {required currentLength, required isFocused, maxLength}) => Text(
+                  '${_text.text.runes.length}/$_budget',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: over ? Theme.of(context).colorScheme.error : DshColors.of(context).textTertiary,
+                  ),
+                ),
                 decoration: InputDecoration(hintText: widget.field == OutfitField.tags ? l10n.porchEditTagsHint : null),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(kSheetGutter, 8, kSheetGutter, 16),
-              child: FilledButton(onPressed: _done, child: Text(l10n.porchEditDone)),
+              child: FilledButton(onPressed: over ? null : _done, child: Text(l10n.porchEditDone)),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// The longest whole-character prefix within a card field's budget, which the
+/// card counts in code points: an emoji with a skin tone is two.
+String _runePrefix(String text, int max) {
+  var runes = 0;
+  return text.characters.takeWhile((c) => (runes += c.runes.length) <= max).string;
 }
 
 /// Her card with the porch's actions under it, in whichever state it is in.
