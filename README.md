@@ -7,11 +7,11 @@
 当前同步到上游 `main` 的这一版：
 
 - 仓库：https://github.com/ccch1mneyyy/dsh-Go
-- 提交：[`827a44f68f531f007fdcccefc45f54a3d6088018`](https://github.com/ccch1mneyyy/dsh-Go/commit/827a44f68f531f007fdcccefc45f54a3d6088018)
-- 说明：Whole-conversation share waits for its history, and TalkBack stops reading plugin avatars (#3455)
-- 日期：2026-12-11（2026-12-11T01:30:55Z）
+- 提交：[`5f8d072ea3cc605270a377f5a484d5458d995bd1`](https://github.com/ccch1mneyyy/dsh-Go/commit/5f8d072ea3cc605270a377f5a484d5458d995bd1)
+- 说明：Neighbor letter pauses survive wall-clock jumps (#3529)
+- 日期：2026-12-11（2026-12-11T18:07:12Z）
 
-最新稳定发布是 [v1.8.2](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.8.2)，对应 [`bc327b9b4cad47400495c38bcbf9b8786cfc7b2b`](https://github.com/ccch1mneyyy/dsh-Go/commit/bc327b9b4cad47400495c38bcbf9b8786cfc7b2b)（提交 2026-12-11 01:25 UTC+8，发布于 2026-12-10T17:53:03Z / 2026-12-11 01:53 UTC+8）。官方 `main` 已经走到上面的提交，比这个发布超前 8 个提交。这次同步是 [`8684eaee4e9a1504f938576d23c8806d033bb266`](https://github.com/ccch1mneyyy/dsh-Go/commit/8684eaee4e9a1504f938576d23c8806d033bb266) 之后的 29 个官方 main 提交，合计是 [`7fd0c8b06bd8a5af80f8352d60986e698ee75755`](https://github.com/ccch1mneyyy/dsh-Go/commit/7fd0c8b06bd8a5af80f8352d60986e698ee75755) 之后的 537 个。本仓库应用版本名跟随上游，是 1.8.2。官方另有 DSH Run 预发布通道（包名后缀 `.run`）；本仓库第一身份不加这个后缀。
+最新稳定发布是 [v1.8.2](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.8.2)，对应 [`2a5a8514ca31769e064af496e60042e4b87600f0`](https://github.com/ccch1mneyyy/dsh-Go/commit/2a5a8514ca31769e064af496e60042e4b87600f0)（提交 2026-12-11 01:50 UTC+8，发布于 2026-12-10T17:53:03Z / 2026-12-11 01:53 UTC+8）。官方 `main` 已经走到上面的提交，比这个发布超前 39 个提交。这次同步是 [`827a44f68f531f007fdcccefc45f54a3d6088018`](https://github.com/ccch1mneyyy/dsh-Go/commit/827a44f68f531f007fdcccefc45f54a3d6088018) 之后的 34 个官方 main 提交，合计是 [`7fd0c8b06bd8a5af80f8352d60986e698ee75755`](https://github.com/ccch1mneyyy/dsh-Go/commit/7fd0c8b06bd8a5af80f8352d60986e698ee75755) 之后的 571 个。本仓库应用版本名跟随上游，是 1.8.2。官方另有 DSH Run 预发布通道（包名后缀 `.run`）；本仓库第一身份不加这个后缀。
 
 此前导入过的 [`efa70c152128dfdc03e17441f3b4848ed41fbffe`](https://github.com/ccch1mneyyy/dsh-Go/commit/efa70c152128dfdc03e17441f3b4848ed41fbffe) 已不在上游当前 `main` 历史上。这次同步以现在的上游 `main` 为准。
 
@@ -35,12 +35,12 @@
 
 ## 构建说明
 
-运行时里的 `proot` 与上游当前 `main` 一样，是 Termux `proot` 5.1.107.104。libtalloc 2.5.0 与 libandroid-shmem 0.7 未改。
+运行时里的 `proot` 与上游当前 `main` 一样，是 Termux `proot` 5.1.107.105。libtalloc 2.5.0 与 libandroid-shmem 0.7 未改。
 
 ## English
 
 This repository is a personal derivative of [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go). It is not an official DSH Go build and is not affiliated with the upstream project.
 
-Synced upstream `main`: [`827a44f68f531f007fdcccefc45f54a3d6088018`](https://github.com/ccch1mneyyy/dsh-Go/commit/827a44f68f531f007fdcccefc45f54a3d6088018) (Whole-conversation share waits for its history, and TalkBack stops reading plugin avatars (#3455), 2026-12-11T01:30:55Z / 2026-12-11 09:30 UTC+8). Official's latest stable GitHub Release is [v1.8.2](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.8.2) at [`bc327b9b4cad47400495c38bcbf9b8786cfc7b2b`](https://github.com/ccch1mneyyy/dsh-Go/commit/bc327b9b4cad47400495c38bcbf9b8786cfc7b2b) (commit 2026-12-11 01:25 UTC+8, published 2026-12-10T17:53:03Z / 2026-12-11 01:53 UTC+8); main is 8 commits past that release. This sync is the 29 official main commits after [`8684eaee4e9a1504f938576d23c8806d033bb266`](https://github.com/ccch1mneyyy/dsh-Go/commit/8684eaee4e9a1504f938576d23c8806d033bb266), 537 after [`7fd0c8b06bd8a5af80f8352d60986e698ee75755`](https://github.com/ccch1mneyyy/dsh-Go/commit/7fd0c8b06bd8a5af80f8352d60986e698ee75755). The app version name here tracks upstream and is 1.8.2. Official's separate DSH Run prerelease channel uses a `.run` package suffix; this first-identity package does not. `LICENSE` and `THIRD_PARTY_NOTICES.md` from upstream are kept. Modifications here are also under AGPL-3.0.
+Synced upstream `main`: [`5f8d072ea3cc605270a377f5a484d5458d995bd1`](https://github.com/ccch1mneyyy/dsh-Go/commit/5f8d072ea3cc605270a377f5a484d5458d995bd1) (Neighbor letter pauses survive wall-clock jumps (#3529), 2026-12-11T18:07:12Z / 2026-12-12 02:07 UTC+8). Official's latest stable GitHub Release is [v1.8.2](https://github.com/ccch1mneyyy/dsh-Go/releases/tag/v1.8.2) at [`2a5a8514ca31769e064af496e60042e4b87600f0`](https://github.com/ccch1mneyyy/dsh-Go/commit/2a5a8514ca31769e064af496e60042e4b87600f0) (commit 2026-12-11 01:50 UTC+8, published 2026-12-10T17:53:03Z / 2026-12-11 01:53 UTC+8); main is 39 commits past that release. This sync is the 34 official main commits after [`827a44f68f531f007fdcccefc45f54a3d6088018`](https://github.com/ccch1mneyyy/dsh-Go/commit/827a44f68f531f007fdcccefc45f54a3d6088018), 571 after [`7fd0c8b06bd8a5af80f8352d60986e698ee75755`](https://github.com/ccch1mneyyy/dsh-Go/commit/7fd0c8b06bd8a5af80f8352d60986e698ee75755). The app version name here tracks upstream and is 1.8.2. Official's separate DSH Run prerelease channel uses a `.run` package suffix; this first-identity package does not. `LICENSE` and `THIRD_PARTY_NOTICES.md` from upstream are kept. Modifications here are also under AGPL-3.0.
 
 `applicationId` is `io.github.thousandwinds.dshgo`. The Kotlin namespace stays `io.github.ccch1mneyyy.dsh_app`. APKs are fork-signed with the same key as this repository’s earlier releases, so a newer build can replace an older install of this package. Official in-app updates do not apply. Download APKs from this repository’s [GitHub Releases](https://github.com/thousand-winds/dsh-go-root/releases). KernelSU Root Android Shell is opt-in, requires UID 0, has a Root-only “始终免确认” switch, and reconnects only after Root was already enabled. It does not persist a temporary root.
