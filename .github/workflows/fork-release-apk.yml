@@ -1,0 +1,175 @@
+name: Fork Release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (e.g. v2.1.2.1)
+        required: true
+        default: v2.1.2.1
+        type: string
+      version_name:
+        description: Android versionName (e.g. 2.1.2)
+        required: true
+        default: 2.1.2
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-release-apk-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.47.7
+  NODE_VERSION: 24.22.3
+  TZ: Asia/Shanghai
+
+jobs:
+  build-arm64:
+    name: Build signed arm64 APK (--no-companion)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Java 17
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache pub packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: pub-cache-${{ runner.os }}-${{ runner.arch }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/pubspec.lock', 'packages/*/pubspec.lock') }}
+          restore-keys: |
+            pub-cache-${{ runner.os }}-${{ runner.arch }}-${{ env.FLUTTER_VERSION }}-
+
+      - name: Install pinned NDK for tawcroot
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("runtime/tawcroot/source.json"))["ndkVersion"])')
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$version"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$version" >> "$GITHUB_ENV"
+          echo "Installed NDK $version"
+
+      - name: Materialize signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?missing ANDROID_KEYSTORE_BASE64}"
+          : "${STORE_PASSWORD:?missing ANDROID_KEYSTORE_PASSWORD}"
+          : "${KEY_ALIAS:?missing ANDROID_KEY_ALIAS}"
+          : "${KEY_PASSWORD:?missing ANDROID_KEY_PASSWORD}"
+          store="$RUNNER_TEMP/release.jks"
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$store"
+          cat > app/android/key.properties <<EOF
+          storeFile=$store
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+          umask 022
+          echo "Signed with key alias $KEY_ALIAS"
+
+      - name: Restore runtime download cache
+        id: runtime-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: runtime/.cache
+          key: runtime-downloads-v1-${{ hashFiles('runtime/build-runtime.sh', 'runtime/locks/**') }}
+          restore-keys: runtime-downloads-v1-
+
+      - name: Build arm64 runtime
+        run: |
+          set -euo pipefail
+          bash runtime/build-runtime.sh arm64-v8a
+          python3 -I tooling/check_runtime_bundle.py arm64
+
+      - name: Save runtime download cache
+        if: ${{ always() && steps.runtime-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: runtime/.cache
+          key: ${{ steps.runtime-cache.outputs.cache-primary-key }}
+
+      - name: Prepare Flutter dependencies and canonical l10n
+        working-directory: app
+        run: |
+          set -euo pipefail
+          flutter pub get --enforce-lockfile
+          python3 tool/l10n_merge.py
+
+      - name: Build signed arm64 release APK
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          set -euo pipefail
+          bash tooling/build-apk.sh --no-companion --build-name "$VERSION_NAME"
+
+      - name: Collect APK metadata and checksums
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          out=app/build/app/outputs/flutter-apk
+          ver="${TAG#v}"
+          apk="dsh-go-root-${ver}-arm64.apk"
+          mv "$out/app-arm64-release.apk" "$out/$apk"
+          (cd "$out" && sha256sum "$apk" > SHA256SUMS)
+          size=$(stat -c %s "$out/$apk")
+          sha=$(sha256sum "$out/$apk" | awk '{print $1}')
+          aapt2=$(ls -1d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          apksigner=$(ls -1d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          badge=$("$aapt2" dump badging "$out/$apk" | sed -n '/^package:/p')
+          certs=$("$apksigner" verify --print-certs "$out/$apk")
+          {
+            echo "tag=$TAG"
+            echo "apk=$apk"
+            echo "size=$size"
+            echo "sha256=$sha"
+            echo "commit=$GITHUB_SHA"
+            echo "badge=$badge"
+            echo "---certs---"
+            echo "$certs"
+          } | tee "$out/build-meta.txt"
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" app/android/key.properties
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-${{ inputs.tag }}
+          path: |
+            app/build/app/outputs/flutter-apk/dsh-go-root-*.apk
+            app/build/app/outputs/flutter-apk/SHA256SUMS
+            app/build/app/outputs/flutter-apk/build-meta.txt
+          retention-days: 14
+          if-no-files-found: error
