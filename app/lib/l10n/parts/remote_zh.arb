@@ -2,8 +2,11 @@
   "remoteDshMode": "实例管理",
   "remoteManaged": "托管启动",
   "remoteAttachOnly": "只连接",
+  "remoteAgentsOnly": "仅 Agent",
   "remoteManagedHelp": "自动启动或复用托管 DSH；若已有实例无法复用，不会自动替换。",
   "remoteAttachOnlyHelp": "仅转发到远端 127.0.0.1 指定端口，不启停或重启 DSH。",
+  "remoteAgentsOnlyHelp": "跳过 DSH，仅连接远端 Agent 主机（Antigravity、Codex、Claude、蜂群等），需要 Node 22+。",
+  "remoteAgentsOnlyConnected": "已连接 SSH（仅 Agent）",
   "remoteDshPort": "远端 DSH 端口",
   "remoteDshToken": "DSH 登录令牌",
   "remoteDshTokenHelp": "填入既有实例启动链接中的 token，仅存于本机安全存储。",
@@ -95,7 +98,7 @@
       }
     }
   },
-  "remoteErrNoShell": "主机上没有 sh，只支持 Linux 和 macOS",
+  "remoteErrNoShell": "主机上没有可用的 sh。Windows 主机要先装 Git for Windows",
   "remoteErrFingerprintChanged": "主机指纹和上次不一致，已断开",
   "remoteErrFingerprintUnconfirmed": "还没有确认主机指纹",
   "remoteHostTrustCancelled": "已取消信任主机",
@@ -711,6 +714,10 @@
   "remotePasswordStorageHelpIos": "只保存在这台手机上，由系统钥匙串加密",
   "remoteKeyStorageHelpIos": "只保存在这台手机上，由系统钥匙串加密。支持 Ed25519、RSA、ECDSA",
   "remotePrivateKey": "私钥",
+  "remotePrivateKeySavedKeep": "已保存私钥（留空保持不变）",
+  "remotePasswordSavedKeep": "已保存密码（留空保持不变）",
+  "remotePassphraseSavedKeep": "已保存私钥密码（留空保持不变）",
+  "remoteAttachTokenSavedKeep": "已保存登录令牌（留空保持不变）",
   "remoteShow": "显示",
   "remoteImportKeyFile": "从文件导入",
   "remotePrivateKeyPassword": "私钥密码（可选）",
@@ -856,6 +863,7 @@
   "remoteDirectoryErrUnreadable": "打不开这个文件夹",
   "remoteDirectoryErrExists": "已经有同名的文件夹",
   "remoteDirectoryErrUnavailable": "这台主机不能在这里浏览文件夹",
+  "remoteDirectorySystemPicker": "用系统窗口选择",
   "remoteWorkspaceErrUnsupported": "这台主机不支持这个操作",
   "remoteWorkspaceAllChats": "全部对话",
   "remoteWorkspaceSwitcherSemantics": "工作区：{name}。切换工作区",
@@ -1208,14 +1216,51 @@
   "execHostTitle": "执行在",
   "execHostLocal": "这台主机",
   "execHostLocalHint": "命令和文件读写都在 DSH 所在的机器上",
-  "execHostHint": "这个会话的命令和文件读写在哪台机器上进行。远程主机通过 SSH 连接，选好主机再选目录。",
+  "execHostHint": "这个会话的命令和文件读写在哪台机器上进行。其他电脑通过 SSH 连接，选好电脑再选目录。",
   "execHostPickFolder": "选一个目录",
   "execHostFailed": "没换成，请重试",
-  "execHostListFailed": "读不了这台主机的目录",
+  "execHostListFailed": "读不了这台电脑的目录",
   "execHostNoFolders": "这里没有子目录",
   "execHostTruncated": "目录太多，只列出了一部分",
   "execHostRunHere": "在「{folder}」执行",
   "execHostRunHereEmpty": "在这里执行",
+  "execHostLocalPhone": "这台手机",
+  "execHostLocalPhoneHint": "命令和文件读写都在这台手机上",
+  "execHostEmptyTitle": "还没有可以用来执行的电脑",
+  "execHostEmptyRemote": "在 DSH 所在电脑的 ~/.ssh/config 里写一个 Host，它就会出现在这里。",
+  "execHostEmptyLocal": "在「远程」里添加的电脑会出现在这里。选中之后，命令在那台电脑上跑，对话还留在手机上。",
+  "execHostAdd": "添加电脑",
+  "execHostConnecting": "正在连接 {host}…",
+  "execHostPreparing": "第一次连接要在这台电脑上准备执行环境，可能要半分钟",
+  "execHostHome": "主目录",
+  "execHostEnterPath": "输入路径",
+  "execHostPathHint": "完整路径",
+  "execHostHiddenCount": "还有 {count} 个隐藏文件夹",
+  "execHostShowHidden": "显示",
+  "execHostErrNoFolder": "这台电脑上没有这个目录",
+  "execHostErrUnknownHost": "这台电脑已经不在可选列表里了",
+  "execHostErrRefused": "这个会话现在不能换执行的地方",
+  "execHostErrHostKey": "这台电脑的主机指纹和记下的对不上，没有连接",
+  "execHostErrAuth": "登录被拒绝，检查用户名和密钥",
+  "execHostErrNoHost": "找不到这台电脑，检查地址",
+  "execHostErrConnRefused": "这台电脑拒绝了连接，确认 SSH 服务开着",
+  "execHostErrNetwork": "连不上这台电脑，检查网络",
+  "execHostErrPrepare": "没能在这台电脑上准备好执行环境",
+  "execHostErrUnavailable": "连不上这台电脑",
+  "@execHostConnecting": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@execHostHiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@execHostRunHere": {
     "placeholders": {
       "folder": {

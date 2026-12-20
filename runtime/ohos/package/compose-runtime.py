@@ -377,8 +377,8 @@ def deletion_variants(repo: Path, prefix: Path, output: Path):
          '8e90566125c80feafc17342b2bc060f7d1f60199339284fe1b15dd9dd7a7db44'),
         ('runtime/bridge/dsh-go-bridge/lib/session-deletion.js',
          'runtime/bridge/dsh-go-bridge/lib/session-deletion.js', 'session-deletion.js',
-         '7966b06969266a2afefb09e3d630f82a6e436722f55a16bc296ef11682abe637',
-         '576710b6826b07a97d6c5e32621c54ffc8481e1fc3a167a245cf019a74e312a1'),
+         '3f0a8031b4a6c1135b56fd69f25808a5b1228fdd37c2ac8e955f5a5b6d30b818',
+         '63028876a6f3ad3615e18bce0253e3aa9bfc7bfed19aeb5e2080b881bd3eca23'),
     ]
     patch = repo / 'runtime/ohos/package/session-deletion-ohos.diff'
     spec = importlib.util.spec_from_file_location('deletion_rtbuild', repo / 'runtime/lib/rtbuild.py')
@@ -411,6 +411,19 @@ def deletion_variants(repo: Path, prefix: Path, output: Path):
               'files': [row for _, row in generated]}
     (output / 'sources.json').write_bytes(json_bytes(report))
     return report
+
+
+def local_web_variant(repo: Path, output: Path):
+    """Reuse local profile preparation with the packaged OH dependency layout."""
+    source = (repo / 'runtime/boot/local-web.mjs').read_text()
+    cache = "import './boot-cache.mjs';\n"
+    packages = '../dsh/node_modules/'
+    if source.count(cache) != 1 or source.count(packages) != 5:
+        raise ValueError('Local profile preparation imports differ from the shared input')
+    output.mkdir(parents=True)
+    target = output / 'local-web.mjs'
+    target.write_text(source.replace(cache, '').replace(packages, '../../node_modules/'))
+    return target
 
 
 def assemble(args):
@@ -465,8 +478,10 @@ def assemble(args):
         if args.python_bundle:
             compose_python(composer, args.python_bundle, source_runtime, repo)
         linux_assets = compose_linux_assets(composer, args.linux_assets) if args.linux_assets else None
-        for name in ('preload.mjs', 'node-version.json'):
+        for name in ('preload.mjs', 'intl-segmenter.mjs', 'local-web-preload.mjs', 'node-version.json'):
             composer.add(source_runtime / name, repo, 'repository', 'runtime/ohos/' + name)
+        local_web = local_web_variant(repo, staging / 'generated/ohos-local-web')
+        composer.add(local_web, local_web.parent, 'generated-ohos-local-web', 'runtime/ohos/local-web.mjs')
         composer.add(source_runtime / 'linux/native/THIRD-PARTY-NOTICES.txt', repo, 'repository',
                      'runtime/ohos/licenses/tinyemu-2019-12-21-NOTICES.txt')
         helper = source_runtime / 'native/hap-loader'
