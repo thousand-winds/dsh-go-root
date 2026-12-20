@@ -10,6 +10,7 @@ import { remoteAgentError, watchAgent } from './watch.js';
 import { mountDshPeer } from './dsh-peer.js';
 import { readAgentImage } from './image-bytes.js';
 import { anyAgentInstalled } from './login.js';
+import { isAndroidPhoneHost, PhoneMcpProxy } from './phone-mcp.js';
 
 const SERVICE = 'dshGoAgents';
 export const AGENT_REMOTE_METADATA = {
@@ -71,14 +72,17 @@ export function createAgentRemote(ctx, { getHub }) {
   return service;
 }
 
-export function mountAgentHost(ctx, { hub: injected, skips } = {}) {
+export function mountAgentHost(ctx, { hub: injected, skips, phoneMcp } = {}) {
   const dataRoot = join(process.env.DSH_HOME?.trim() || join(homedir(), '.dsh'), 'dsh-go', 'agents');
+  const phoneProxy = phoneMcp === false ? undefined
+    : (phoneMcp ?? (isAndroidPhoneHost() ? new PhoneMcpProxy({ dataRoot, logger: ctx.logger }) : undefined));
+  const mcpLenders = phoneProxy ? [phoneProxy] : [];
   let hub = injected, disposed = false;
   const getHub = () => {
     if (disposed) throw new AgentError('disposed', 'agent hub is closed');
     if (hub) return hub;
     hub = new AgentHub({
-      dataRoot, logger: ctx.logger, peers: [dsh.driver],
+      dataRoot, logger: ctx.logger, peers: [dsh.driver], ...(mcpLenders.length > 0 ? { mcpLenders } : {}),
     });
     dsh.use(hub.peers);
     return hub;
@@ -89,6 +93,7 @@ export function mountAgentHost(ctx, { hub: injected, skips } = {}) {
   ctx.effect(() => async () => {
     disposed = true;
     await hub?.dispose();
+    await phoneProxy?.close?.();
   }, 'dsh-go-bridge: agent sessions');
   const forgetDshSession = async sessionId => {
     if (disposed || !sessionId) return 0;
